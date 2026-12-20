@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CropGuard AI</title>
+<style>body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#f0fdf4}.card{background:#fff;padding:2rem;border-radius:16px;width:min(92vw,440px);box-shadow:0 10px 30px rgba(0,0,0,.1);text-align:center}img{max-width:100%;border-radius:12px;margin-top:1rem}button{background:#16a34a;color:#fff;border:0;padding:.7rem 1.2rem;border-radius:8px;cursor:pointer}</style></head>
+<body><main class="card"><h1>🌱 CropGuard AI</h1><p>Upload a leaf photo to check plant health signs.</p>
+<input type="file" id="file" accept="image/*"><div id="preview"></div><div id="out"></div></main>
+<script>
+file.onchange=()=>{const f=file.files[0];if(!f)return;const url=URL.createObjectURL(f);
+preview.innerHTML=`<img src="${url}">`;
+const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=50;const x=c.getContext('2d');x.drawImage(img,0,0,50,50);
+const d=x.getImageData(0,0,50,50).data;let green=0,yellow=0,brown=0,total=0;
+for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];total++;if(g>r&&g>b)green++;else if(r>150&&g>120&&b<100)yellow++;else if(r>80&&g<90&&b<70)brown++;}
+const gp=Math.round(green/total*100),yp=Math.round(yellow/total*100),bp=Math.round(brown/total*100);
+let verdict=gp>50?'Leaf looks mostly healthy ✅':yp>25?'Yellowing detected — possible nutrient deficiency / overwatering ⚠️':'Browning detected — possible disease or sun damage, inspect closely 🔍';
+out.innerHTML=`<h3>${verdict}</h3><p>Green ${gp}% · Yellow ${yp}% · Brown ${bp}%</p><p><small>Prototype: color analysis in browser. ML model integration planned.</small></p>`;};
+img.src=url;};
+</script></body></html>
